@@ -16,8 +16,6 @@ function crearFormularioPremios() {
 
   var form = FormApp.create('🏆 Premios del grupo 2026');
   form.setDescription('Elige a un nominado por categoría. El que tenga más votos en cada categoría gana la medalla 🏅.');
-  form.setLimitOneResponsePerUser(true);   // un voto por persona (pide iniciar sesión en Google)
-  form.setAllowResponseEdits(true);        // se puede cambiar el voto después
   form.setConfirmationMessage('¡Voto registrado! Nos vemos en la premiación 🏅');
 
   categorias.forEach(function (cat) {
