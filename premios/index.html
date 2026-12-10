@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Premios del grupo</title>
+<meta name="claude:search" content="Votación de premios entre amigos: cada persona elige un nominado por categoría y la página cuenta los votos en vivo. Muestra un podio con medallas de oro, plata y bronce por categoría y un medallero general. Parecido a una gala de premios o a un formulario de encuesta.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Shrikhand&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: gala de premios entre amigos, festiva pero ordenada
+   IDEA: la noche de premiación: telón, podio y medallas
+   PICTURE: un podio con tres medallas bajo el telón; los resultados son podios
+   COLOUR and TYPE: vino profundo, oro y crema; Shrikhand para títulos, DM Sans texto
+   LAYOUT: banda de título con podio, pestañas Votar/Resultados/Medallero, una columna de tarjetas */
+:root{color-scheme:light dark;--bg:light-dark(#fbf5ec,#1a0a10);--ink:light-dark(#2a0f18,#f6e9d8);--card:light-dark(#ffffff,#2a121b);--line:light-dark(#ecdcca,#45212d);--wine:#6e1428;--wine2:#4a0b1a;--gold:#e3a81f;--silver:#a9b1bb;--bronze:#c27a3e;--mute:light-dark(#7a5a60,#c8a9ad)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "DM Sans",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
+.wrap{max-width:1000px;margin:0 auto}
+header{background:radial-gradient(120% 90% at 50% 110%,#9b1f3b 0,var(--wine) 45%,var(--wine2) 100%);color:#fbeee0;padding-bottom:0}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:end}
+h1{font:400 clamp(38px,6vw,56px)/1.05 Shrikhand,Georgia,serif;margin:0 0 12px;text-wrap:balance;color:#ffd98a}
+.lede{max-width:44ch;margin:0 0 28px;color:#f3d9cf}
+.pod{width:100%;height:auto;display:block}
+nav{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+nav button{font:700 16px "DM Sans",sans-serif;border:0;background:transparent;color:#f3d9cf;padding:12px 18px;min-height:44px;border-radius:12px 12px 0 0;cursor:pointer}
+nav button[aria-selected=true]{background:var(--bg);color:var(--ink)}
+button:focus-visible,.opt:focus-within{outline:3px solid var(--gold);outline-offset:2px}
+.status{font-size:14px;color:var(--mute);margin:0 0 18px}
+.cat{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;margin-bottom:16px}
+.cat h2{font:400 24px/1.1 Shrikhand,Georgia,serif;margin:0 0 4px;color:light-dark(var(--wine),#ffd98a)}
+.cat p{margin:0 0 14px;color:var(--mute);font-size:14px}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opt{position:relative}
+.opt input{position:absolute;opacity:0;inset:0;cursor:pointer;margin:0}
+.opt span{display:block;padding:10px 16px;min-height:44px;border:2px solid var(--line);border-radius:999px;font-weight:500}
+.opt input:checked+span{background:var(--wine);border-color:var(--wine);color:#fff3e0}
+.bar{position:sticky;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding:14px max(5vw,16px);display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.go{font:700 17px "DM Sans",sans-serif;background:var(--gold);color:#2a0f18;border:0;border-radius:999px;padding:12px 26px;min-height:48px;cursor:pointer}
+.go:disabled{opacity:.5;cursor:default}
+.podium{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;align-items:end;margin:8px 0 16px}
+.step{text-align:center}
+.step .who{font-weight:700;overflow-wrap:anywhere}
+.step .n{font-size:13px;color:var(--mute)}
+.step .blk{border-radius:10px 10px 0 0;margin-top:8px;display:grid;place-items:center;color:#2a0f18;font:400 22px Shrikhand,serif}
+.p1 .blk{height:96px;background:var(--gold)}.p2 .blk{height:70px;background:var(--silver)}.p3 .blk{height:52px;background:var(--bronze)}
+.medal{width:34px;height:34px;border-radius:50%;margin:0 auto 6px;box-shadow:inset 0 -4px 0 rgba(0,0,0,.18),0 2px 0 rgba(0,0,0,.15)}
+.m1{background:var(--gold)}.m2{background:var(--silver)}.m3{background:var(--bronze)}
+.rows{display:grid;gap:6px}
+.row{display:grid;grid-template-columns:8.5em minmax(0,1fr) 2.5em;gap:10px;align-items:center;font-size:14px}
+.row .t{height:12px;background:var(--line);border-radius:6px;overflow:hidden}
+.row .f{height:100%;background:var(--wine);border-radius:6px;transition:width .4s}
+.row b{text-align:right}
+table{width:100%;border-collapse:collapse;background:var(--card);border-radius:18px;overflow:hidden}
+th,td{padding:12px 14px;border-bottom:1px solid var(--line);text-align:left}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+.dot{display:inline-block;width:12px;height:12px;border-radius:50%;vertical-align:-1px;margin-right:6px}
+.empty{color:var(--mute);font-style:italic}
+[hidden]{display:none!important}
+@media(max-width:600px){.hero{grid-template-columns:1fr}.pod{max-width:340px;margin:0 auto}table{font-size:13px}.row{grid-template-columns:6.5em minmax(0,1fr) 2em}}
+@media(prefers-reduced-motion:reduce){.row .f{transition:none}}
+</style>
+</head>
+<body>
+<header class="band">
+ <div class="wrap">
+  <div class="hero">
+   <div>
+    <h1>Premios del grupo 2026</h1>
+    <p class="lede">Elige a tu nominado en cada categoría. Los votos se cuentan en vivo y el podio reparte oro, plata y bronce.</p>
+   </div>
+   <svg class="pod" viewBox="0 0 360 200" aria-hidden="true">
+    <defs>
+     <linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe29a"/><stop offset="1" stop-color="#d79a12"/></linearGradient>
+     <linearGradient id="s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#eef1f4"/><stop offset="1" stop-color="#98a1ab"/></linearGradient>
+     <linearGradient id="b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#eaa66a"/><stop offset="1" stop-color="#a5602a"/></linearGradient>
+    </defs>
+    <ellipse cx="180" cy="196" rx="170" ry="8" fill="#000" opacity=".25"/>
+    <rect x="130" y="100" width="100" height="100" rx="6" fill="#f6e9d8"/><rect x="130" y="100" width="100" height="10" rx="4" fill="#fff"/>
+    <rect x="30" y="135" width="100" height="65" rx="6" fill="#e5d3c0"/><rect x="30" y="135" width="100" height="10" rx="4" fill="#f6e9d8"/>
+    <rect x="230" y="155" width="100" height="45" rx="6" fill="#d9c2ac"/><rect x="230" y="155" width="100" height="10" rx="4" fill="#ecdccb"/>
+    <text x="180" y="165" text-anchor="middle" font-family="Shrikhand,serif" font-size="36" fill="#6e1428">1</text>
+    <text x="80" y="182" text-anchor="middle" font-family="Shrikhand,serif" font-size="28" fill="#6e1428">2</text>
+    <text x="280" y="190" text-anchor="middle" font-family="Shrikhand,serif" font-size="22" fill="#6e1428">3</text>
+    <path d="M165 20 L180 55 L195 20" fill="none" stroke="#c4213f" stroke-width="8"/><circle cx="180" cy="70" r="22" fill="url(#g)"/><circle cx="180" cy="70" r="14" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="2"/>
+    <path d="M67 62 L80 92 L93 62" fill="none" stroke="#2d5fa8" stroke-width="7"/><circle cx="80" cy="106" r="18" fill="url(#s)"/><circle cx="80" cy="106" r="11" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="2"/>
+    <path d="M268 88 L280 116 L292 88" fill="none" stroke="#2f7a4b" stroke-width="6"/><circle cx="280" cy="129" r="16" fill="url(#b)"/><circle cx="280" cy="129" r="10" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="2"/>
+   </svg>
+  </div>
+  <nav role="tablist">
+   <button role="tab" id="t-votar" aria-selected="true" data-v="votar">Votar</button>
+   <button role="tab" id="t-res" aria-selected="false" data-v="res">Resultados</button>
+   <button role="tab" id="t-med" aria-selected="false" data-v="med">Medallero</button>
+  </nav>
+ </div>
+</header>
+
+<main>
+ <section class="band" id="v-votar"><div class="wrap">
+  <p class="status" id="st">Conectando con la votación…</p>
+  <div id="cats"></div>
+ </div></section>
+ <section class="band" id="v-res" hidden><div class="wrap">
+  <p class="status" id="tot"></p>
+  <div id="res"></div>
+ </div></section>
+ <section class="band" id="v-med" hidden><div class="wrap">
+  <p class="status">Oro, plata y bronce sumados en todas las categorías. Se ordena primero por oros, luego platas y luego bronces.</p>
+  <table><thead><tr><th>Nominado</th><th class="num"><span class="dot m1"></span>Oro</th><th class="num"><span class="dot m2"></span>Plata</th><th class="num"><span class="dot m3"></span>Bronce</th></tr></thead><tbody id="medt"></tbody></table>
+ </div></section>
+</main>
+<div class="bar" id="bar">
+ <span id="cnt" class="status" style="margin:0">0 de 8 categorías elegidas</span>
+ <button class="go" id="send" disabled>Enviar mis votos</button>
+</div>
+
+<script>
+{
+const NOM=["Choco","Chowder","Gerio","Rui","Rodo","Kuni","Maple","Pepe / Nachochess","Marcelol","Natacha / Sgatach / Alexito Uwu","Benja"];
+const CATS=[
+ {id:"fantasma",n:"Más fantasma",d:"El que desaparece del grupo y aparece cuando quiere."},
+ {id:"sinmanos",n:"Without manos pal LoL",d:"Para el que juega como si tuviera las manos amarradas."},
+ {id:"ordinario",n:"Más ordinario",d:"Sin filtro, sin vergüenza."},
+ {id:"chowder",n:"Premio Chowder",d:"El más gordo del grupo."},
+ {id:"deportista",n:"Más deportista",d:"El que sí sale a moverse."},
+ {id:"porfiado",n:"Más porfiado",d:"Nunca da su brazo a torcer."},
+ {id:"amor",n:"Dr. Amor",d:"El consejero sentimental del grupo."},
+ {id:"ignaciano",n:"Espíritu ignaciano",d:"En todo amar y servir."}
+];
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let mine={},all=[],db=null,uid=null,dirty=false;
+
+$("#cats").innerHTML=CATS.map(c=>`<fieldset class="cat" style="border:1px solid var(--line)"><legend class="sr" hidden>${c.n}</legend><h2>${c.n}</h2><p>${c.d}</p><div class="opts">${NOM.map((x,i)=>`<label class="opt"><input type="radio" name="${c.id}" value="${i}"><span>${x}</span></label>`).join("")}</div></fieldset>`).join("");
+
+function count(){const k=CATS.filter(c=>mine[c.id]!=null).length;$("#cnt").textContent=`${k} de ${CATS.length} categorías elegidas`;$("#send").disabled=!db||!uid||!dirty}
+$("#cats").addEventListener("change",e=>{const t=e.target;if(t.type!=="radio")return;mine[t.name]=+t.value;dirty=true;count();$("#send").textContent="Enviar mis votos"});
+function fill(){for(const c of CATS){const v=mine[c.id];document.querySelectorAll(`input[name="${c.id}"]`).forEach(r=>r.checked=+r.value===v)}count()}
+
+document.querySelectorAll("nav button").forEach(b=>b.addEventListener("click",()=>{
+ document.querySelectorAll("nav button").forEach(x=>x.setAttribute("aria-selected",x===b));
+ for(const v of ["votar","res","med"])$("#v-"+v).hidden=v!==b.dataset.v;
+ $("#bar").hidden=b.dataset.v!=="votar";
+}));
+
+function tally(){
+ const T={};for(const c of CATS)T[c.id]=NOM.map(()=>0);
+ for(const v of all)for(const c of CATS){const i=v[c.id];if(Number.isInteger(i)&&i>=0&&i<NOM.length)T[c.id][i]++}
+ return T;
+}
+function places(arr){ // competition ranking, only with votes
+ return arr.map((n,i)=>({i,n,r:1+arr.filter(m=>m>n).length})).filter(x=>x.n>0).sort((a,b)=>b.n-a.n||a.i-b.i);
+}
+function render(){
+ const T=tally(),M=NOM.map(()=>[0,0,0]);
+ $("#tot").textContent=all.length?`${all.length} ${all.length===1?"persona ha votado":"personas han votado"}. Empates comparten medalla.`:"Todavía nadie vota. Sé el primero.";
+ $("#res").innerHTML=CATS.map(c=>{
+  const p=places(T[c.id]);const max=Math.max(1,...T[c.id]);
+  for(const x of p)if(x.r<=3)M[x.i][x.r-1]++;
+  const at=r=>p.filter(x=>x.r===r);
+  const step=(r,cls)=>{const w=at(r);return `<div class="step ${cls}">${w.length?`<div class="medal m${r}"></div><div class="who">${w.map(x=>esc(NOM[x.i])).join(" y ")}</div><div class="n">${w[0].n} ${w[0].n===1?"voto":"votos"}</div>`:`<div class="n">—</div>`}<div class="blk">${r}</div></div>`};
+  const rows=T[c.id].map((n,i)=>({n,i})).sort((a,b)=>b.n-a.n||a.i-b.i);
+  return `<div class="cat"><h2>${c.n}</h2><p>${c.d}</p>${p.length?`<div class="podium">${step(2,"p2")}${step(1,"p1")}${step(3,"p3")}</div><div class="rows">${rows.map(x=>`<div class="row"><span>${esc(NOM[x.i])}</span><div class="t"><div class="f" style="width:${x.n/max*100}%"></div></div><b>${x.n}</b></div>`).join("")}</div>`:`<p class="empty">Sin votos todavía.</p>`}</div>`;
+ }).join("");
+ const order=NOM.map((x,i)=>({x,m:M[i]})).sort((a,b)=>b.m[0]-a.m[0]||b.m[1]-a.m[1]||b.m[2]-a.m[2]||a.x.localeCompare(b.x));
+ $("#medt").innerHTML=order.map(o=>`<tr><td>${esc(o.x)}</td><td class="num">${o.m[0]}</td><td class="num">${o.m[1]}</td><td class="num">${o.m[2]}</td></tr>`).join("");
+}
+render();
+
+$("#send").addEventListener("click",async()=>{
+ if(!db||!uid)return;const b=$("#send");b.disabled=true;b.textContent="Enviando…";
+ try{await db.doc("votes/"+uid).set({...mine,t:Date.now()});dirty=false;b.textContent="¡Votos guardados!";$("#st").textContent="Tus votos quedaron guardados. Puedes cambiarlos y enviar de nuevo cuando quieras."}
+ catch(e){b.textContent="Reintentar";b.disabled=false;$("#st").textContent="No se pudo guardar. Revisa que tengas permiso para votar en esta página (pídele al dueño que te comparta como colaborador)."}
+ count();
+});
+
+(async()=>{
+ const timer=setTimeout(()=>{if(!db)$("#st").textContent="No se pudo conectar. Abre la página con tu sesión de Claude iniciada para votar."},10000);
+ try{
+  const [d,u]=await Promise.all([claude.use("db"),claude.use("user")]);
+  if(!d||!u){clearTimeout(timer);$("#st").textContent="Para votar tienes que abrir esta página con tu sesión de Claude iniciada.";return}
+  db=d;uid=await u.id();
+  const s=await db.doc("votes/"+uid).get();
+  clearTimeout(timer);
+  if(s.exists){const v=s.data();for(const c of CATS)if(Number.isInteger(v[c.id]))mine[c.id]=v[c.id];$("#st").textContent="Ya votaste. Puedes cambiar tus elecciones y enviar de nuevo."}
+  else $("#st").textContent="Un voto por categoría. Puedes dejar categorías en blanco y cambiar tu voto después.";
+  fill();
+  db.collection("votes").onSnapshot(q=>{all=q.docs.map(x=>x.data());render()},()=>{});
+ }catch(e){clearTimeout(timer);$("#st").textContent="No se pudo conectar con la votación. Recarga la página."}
+})();
+}
+</script>
+</body>
+</html>
